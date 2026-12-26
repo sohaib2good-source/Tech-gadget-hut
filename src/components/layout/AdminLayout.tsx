@@ -1,11 +1,26 @@
+import { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ShoppingBag, Users, Tags, Settings, LogOut, Box, Building2 } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Tags, Settings, LogOut, Box, Building2, FolderKanban, ChevronDown, Palette } from 'lucide-react';
 import { useAuth } from '../admin/AuthProvider';
 
 export default function AdminLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const isManagementActive =
+    location.pathname.startsWith('/admin/categories') ||
+    location.pathname.startsWith('/admin/brands') ||
+    location.pathname.startsWith('/admin/colors') ||
+    location.pathname.startsWith('/admin/management');
+
+  const [isManagementOpen, setIsManagementOpen] = useState(isManagementActive);
+
+  useEffect(() => {
+    if (isManagementActive) {
+      setIsManagementOpen(true);
+    }
+  }, [isManagementActive]);
 
   const handleLogout = () => {
     navigate('/');
@@ -54,14 +69,43 @@ export default function AdminLayout() {
               </Link>
             </li>
             <li>
-              <Link to="/admin/categories" className={linkClass('/admin/categories')}>
-                <Tags className="h-4 w-4" /> Categories
-              </Link>
-            </li>
-            <li>
-              <Link to="/admin/brands" className={linkClass('/admin/brands')}>
-                <Building2 className="h-4 w-4" /> Brands
-              </Link>
+              <button
+                type="button"
+                onClick={() => setIsManagementOpen((prev) => !prev)}
+                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition-colors border ${
+                  isManagementActive
+                    ? 'bg-white/10 text-white border-white/10'
+                    : 'text-cyan-400 hover:text-white hover:bg-white/5 border-transparent'
+                }`}
+              >
+                <span className="flex items-center gap-3">
+                  <FolderKanban className="h-4 w-4" /> Management
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform duration-200 ${
+                    isManagementOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+              {isManagementOpen && (
+                <ul className="mt-1.5 ml-4 pl-3 border-l border-white/10 space-y-1">
+                  <li>
+                    <Link to="/admin/categories" className={linkClass('/admin/categories')}>
+                      <Tags className="h-4 w-4" /> Categories
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/admin/brands" className={linkClass('/admin/brands')}>
+                      <Building2 className="h-4 w-4" /> Brands
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/admin/colors" className={linkClass('/admin/colors')}>
+                      <Palette className="h-4 w-4" /> Colors
+                    </Link>
+                  </li>
+                </ul>
+              )}
             </li>
           </ul>
         </nav>

@@ -9,7 +9,7 @@ export default function CategoriesAndBrands() {
   const { token } = useAuth();
   
   const [editingCatId, setEditingCatId] = useState<string | null>(null);
-  const [catFormData, setCatFormData] = useState({ name: '', slug: '' });
+  const [catFormData, setCatFormData] = useState({ name: '' });
 
   const fetchCategories = async () => {
     try {
@@ -32,16 +32,21 @@ export default function CategoriesAndBrands() {
       const url = editingCatId ? `/api/admin/categories/${editingCatId}` : '/api/admin/categories';
       const method = editingCatId ? 'PUT' : 'POST';
       
+      const slug = catFormData.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `category-${Date.now()}`;
+      
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-        body: JSON.stringify(catFormData)
+        body: JSON.stringify({ name: catFormData.name.trim(), slug })
       });
 
       if (res.ok) {
-        setCatFormData({ name: '', slug: '' });
+        setCatFormData({ name: '' });
         setEditingCatId(null);
         fetchCategories();
+      } else {
+        const errData = await res.json().catch(() => ({}));
+        alert(errData.error || 'Error saving category');
       }
     } catch (err) {
       alert('Error saving category');
@@ -86,21 +91,7 @@ export default function CategoriesAndBrands() {
                 <input 
                   required 
                   value={catFormData.name} 
-                  onChange={e => {
-                    const name = e.target.value;
-                    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-                    if(!editingCatId) setCatFormData({ name, slug });
-                    else setCatFormData({ ...catFormData, name });
-                  }} 
-                  className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-4 py-2 text-white focus:border-cyan-500 outline-none" 
-                />
-              </div>
-              <div className="flex-1 w-full">
-                <label className="block text-sm font-medium text-cyan-300 mb-1">Slug</label>
-                <input 
-                  required 
-                  value={catFormData.slug} 
-                  onChange={e => setCatFormData({ ...catFormData, slug: e.target.value })} 
+                  onChange={e => setCatFormData({ name: e.target.value })} 
                   className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-4 py-2 text-white focus:border-cyan-500 outline-none" 
                 />
               </div>
@@ -109,7 +100,7 @@ export default function CategoriesAndBrands() {
                   {editingCatId ? 'Update' : 'Add'}
                 </button>
                 {editingCatId && (
-                  <button type="button" onClick={() => { setEditingCatId(null); setCatFormData({name: '', slug: ''}) }} className="flex-1 md:w-32 bg-cyan-800 hover:bg-cyan-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
+                  <button type="button" onClick={() => { setEditingCatId(null); setCatFormData({ name: '' }); }} className="flex-1 md:w-32 bg-cyan-800 hover:bg-cyan-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
                     Cancel
                   </button>
                 )}
@@ -125,7 +116,6 @@ export default function CategoriesAndBrands() {
                   <thead className="bg-cyan-900/50 text-cyan-400 border-b border-cyan-800 font-medium">
                     <tr>
                       <th className="px-6 py-4">Name</th>
-                      <th className="px-6 py-4">Slug</th>
                       <th className="px-6 py-4 text-right">Actions</th>
                     </tr>
                   </thead>
@@ -133,10 +123,9 @@ export default function CategoriesAndBrands() {
                     {categories.map(c => (
                       <tr key={c.id} className="hover:bg-cyan-800/30 transition-colors">
                         <td className="px-6 py-4 font-medium text-white">{c.name}</td>
-                        <td className="px-6 py-4 text-cyan-500">{c.slug}</td>
                         <td className="px-6 py-4 text-right">
                           <div className="flex justify-end gap-2">
-                            <button onClick={() => { setEditingCatId(c.id); setCatFormData({ name: c.name, slug: c.slug }); }} className="p-2 text-cyan-400 hover:bg-cyan-700 rounded-lg">
+                            <button onClick={() => { setEditingCatId(c.id); setCatFormData({ name: c.name }); }} className="p-2 text-cyan-400 hover:bg-cyan-700 rounded-lg">
                               <Edit className="w-4 h-4" />
                             </button>
                             <button onClick={() => handleCatDelete(c.id, c.name)} className="p-2 text-red-400 hover:bg-red-500/10 rounded-lg">

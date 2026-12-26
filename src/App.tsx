@@ -16,6 +16,7 @@ import ProductForm from './pages/admin/ProductForm';
 import Inventory from './pages/admin/Inventory';
 import Categories from './pages/admin/Categories';
 import Brands from './pages/admin/Brands';
+import Colors from './pages/admin/Colors';
 import { AuthProvider, useAuth } from './components/admin/AuthProvider';
 import { CartProvider } from './components/CartContext';
 
@@ -50,8 +51,10 @@ export default function App() {
             <Route path="listings/new" element={<ProductForm />} />
             <Route path="listings/:id/edit" element={<ProductForm />} />
             <Route path="inventory" element={<Inventory />} />
+            <Route path="management" element={<Navigate to="/admin/categories" replace />} />
             <Route path="categories" element={<Categories />} />
             <Route path="brands" element={<Brands />} />
+            <Route path="colors" element={<Colors />} />
           </Route>
         </Routes>
       </AuthProvider>

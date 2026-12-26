@@ -14,6 +14,7 @@ export default function ProductForm() {
   const [initialLoading, setInitialLoading] = useState(isEdit);
   const [categories, setCategories] = useState<any[]>([]);
   const [brands, setBrands] = useState<any[]>([]);
+  const [colors, setColors] = useState<any[]>([]);
   
   const [formData, setFormData] = useState({
     title: '',
@@ -37,12 +38,14 @@ export default function ProductForm() {
   useEffect(() => {
     const fetchOptions = async () => {
       try {
-        const [catRes, brandRes] = await Promise.all([
+        const [catRes, brandRes, colorRes] = await Promise.all([
           fetch('/api/admin/categories', { headers: { 'Authorization': `Bearer ${token}` } }),
-          fetch('/api/admin/brands', { headers: { 'Authorization': `Bearer ${token}` } })
+          fetch('/api/admin/brands', { headers: { 'Authorization': `Bearer ${token}` } }),
+          fetch('/api/admin/colors', { headers: { 'Authorization': `Bearer ${token}` } })
         ]);
         if (catRes.ok) setCategories(await catRes.json());
         if (brandRes.ok) setBrands(await brandRes.json());
+        if (colorRes.ok) setColors(await colorRes.json());
       } catch (e) {
         console.error(e);
       }
@@ -244,7 +247,19 @@ export default function ProductForm() {
             
             <div className="col-span-1 md:col-span-2">
               <label className="block text-sm font-medium text-cyan-300 mb-1">Color (Optional)</label>
-              <input value={formData.color} onChange={e => setFormData({...formData, color: e.target.value})} placeholder="e.g. Space Gray, Midnight Black" className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-500" />
+              <select
+                value={formData.color}
+                onChange={e => setFormData({ ...formData, color: e.target.value })}
+                className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-4 py-2 text-white focus:outline-none focus:border-cyan-500"
+              >
+                <option value="">Select Color</option>
+                {formData.color && !colors.some(c => c.name === formData.color) && (
+                  <option value={formData.color}>{formData.color}</option>
+                )}
+                {colors.map(c => (
+                  <option key={c.id} value={c.name}>{c.name}</option>
+                ))}
+              </select>
             </div>
 
             <div className="col-span-1 md:col-span-2">

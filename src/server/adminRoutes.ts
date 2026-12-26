@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { db } from './db';
-import { users, listings, categories, brands, images, productAttributes } from './db/schema';
+import { users, listings, categories, brands, colors, images, productAttributes } from './db/schema';
 import { eq, count, sql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -310,6 +310,47 @@ adminRouter.delete('/brands/:id', async (req, res) => {
     res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: 'Failed to delete brand' });
+  }
+});
+
+// --- COLORS ---
+
+adminRouter.get('/colors', async (req, res) => {
+  try {
+    const all = await db.select().from(colors);
+    res.json(all);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch colors' });
+  }
+});
+
+adminRouter.post('/colors', async (req, res) => {
+  try {
+    const data = req.body;
+    if (!data.id) data.id = 'col' + Date.now();
+    if (!data.hex) data.hex = '#000000';
+    await db.insert(colors).values(data);
+    res.json({ success: true, color: data });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create color' });
+  }
+});
+
+adminRouter.put('/colors/:id', async (req, res) => {
+  try {
+    await db.update(colors).set(req.body).where(eq(colors.id, req.params.id));
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update color' });
+  }
+});
+
+adminRouter.delete('/colors/:id', async (req, res) => {
+  try {
+    await db.delete(colors).where(eq(colors.id, req.params.id));
+    res.json({ success: true });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete color' });
   }
 });
 

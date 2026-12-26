@@ -1,5 +1,5 @@
 import { db } from './index';
-import { users, categories, brands, listings, images } from './schema';
+import { users, categories, brands, colors, listings, images } from './schema';
 import bcrypt from 'bcryptjs';
 
 async function seed() {
@@ -8,6 +8,7 @@ async function seed() {
   // Clear existing
   await db.delete(images);
   await db.delete(listings);
+  await db.delete(colors);
   await db.delete(brands);
   await db.delete(categories);
   await db.delete(users);
@@ -36,6 +37,14 @@ async function seed() {
     { id: 'b2', name: 'Samsung', slug: 'samsung' },
     { id: 'b3', name: 'Sony', slug: 'sony' },
     { id: 'b4', name: 'Dell', slug: 'dell' },
+  ]);
+
+  // Colors
+  await db.insert(colors).values([
+    { id: 'col1', name: 'Space Gray', slug: 'space-gray', hex: '#4B5563' },
+    { id: 'col2', name: 'Midnight Black', slug: 'midnight-black', hex: '#111827' },
+    { id: 'col3', name: 'Silver', slug: 'silver', hex: '#D1D5DB' },
+    { id: 'col4', name: 'Titanium Gray', slug: 'titanium-gray', hex: '#6B7280' },
   ]);
 
   // Listings

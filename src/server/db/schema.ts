@@ -26,6 +26,13 @@ export const brands = sqliteTable('brands', {
   logo: text('logo'),
 });
 
+export const colors = sqliteTable('colors', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  hex: text('hex').notNull().default('#000000'),
+});
+
 export const listings = sqliteTable('listings', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),

@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { db } from './db';
-import { listings, categories, images, brands } from './db/schema';
+import { listings, categories, images, brands, colors } from './db/schema';
 import { eq, desc, and, sql } from 'drizzle-orm';
 
 const apiRouter = Router();
@@ -22,6 +22,16 @@ apiRouter.get('/categories', async (req, res) => {
     res.json(cats);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch categories' });
+  }
+});
+
+// Get Colors
+apiRouter.get('/colors', async (req, res) => {
+  try {
+    const allColors = await db.select().from(colors);
+    res.json(allColors);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch colors' });
   }
 });
 

@@ -8,7 +8,7 @@ export default function Colors() {
   const { token } = useAuth();
 
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState({ name: '', hex: '#000000' });
+  const [formData, setFormData] = useState({ name: '' });
 
   const fetchColors = async () => {
     try {
@@ -39,11 +39,11 @@ export default function Colors() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ name: formData.name.trim(), slug, hex: formData.hex })
+        body: JSON.stringify({ name: formData.name.trim(), slug })
       });
 
       if (res.ok) {
-        setFormData({ name: '', hex: '#000000' });
+        setFormData({ name: '' });
         setEditingId(null);
         fetchColors();
       } else {
@@ -87,27 +87,9 @@ export default function Colors() {
                 required
                 placeholder="e.g. Space Gray"
                 value={formData.name}
-                onChange={e => setFormData({ ...formData, name: e.target.value })}
+                onChange={e => setFormData({ name: e.target.value })}
                 className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-4 py-2 text-white focus:border-cyan-500 outline-none"
               />
-            </div>
-            <div className="w-full md:w-44">
-              <label className="block text-sm font-medium text-cyan-300 mb-1">Color Code</label>
-              <div className="flex items-center gap-2">
-                <input
-                  type="color"
-                  value={/^#[0-9A-Fa-f]{6}$/.test(formData.hex) ? formData.hex : '#000000'}
-                  onChange={e => setFormData({ ...formData, hex: e.target.value })}
-                  className="h-10 w-12 rounded-xl bg-cyan-950 border border-cyan-700 p-1 cursor-pointer shrink-0"
-                />
-                <input
-                  required
-                  value={formData.hex}
-                  onChange={e => setFormData({ ...formData, hex: e.target.value })}
-                  placeholder="#000000"
-                  className="w-full bg-cyan-950 border border-cyan-700 rounded-xl px-3 py-2 text-white text-sm focus:border-cyan-500 outline-none"
-                />
-              </div>
             </div>
             <div className="flex gap-2 w-full md:w-auto">
               <button type="submit" className="flex-1 md:w-32 bg-cyan-600 hover:bg-cyan-500 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors">
@@ -116,7 +98,7 @@ export default function Colors() {
               {editingId && (
                 <button
                   type="button"
-                  onClick={() => { setEditingId(null); setFormData({ name: '', hex: '#000000' }); }}
+                  onClick={() => { setEditingId(null); setFormData({ name: '' }); }}
                   className="flex-1 md:w-32 bg-cyan-800 hover:bg-cyan-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors"
                 >
                   Cancel
@@ -137,28 +119,18 @@ export default function Colors() {
             <table className="w-full text-left text-sm text-cyan-300">
               <thead className="bg-cyan-900/50 text-cyan-400 border-b border-cyan-800 font-medium">
                 <tr>
-                  <th className="px-6 py-4">Color</th>
-                  <th className="px-6 py-4">Hex</th>
+                  <th className="px-6 py-4">Name</th>
                   <th className="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-cyan-800/50">
                 {colors.map(c => (
                   <tr key={c.id} className="hover:bg-cyan-800/30 transition-colors">
-                    <td className="px-6 py-4 font-medium text-white">
-                      <div className="flex items-center gap-3">
-                        <span
-                          className="w-5 h-5 rounded-full border border-white/20 shrink-0 shadow-sm"
-                          style={{ backgroundColor: c.hex || '#000000' }}
-                        />
-                        <span>{c.name}</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-4 text-cyan-400 font-mono text-xs">{c.hex}</td>
+                    <td className="px-6 py-4 font-medium text-white">{c.name}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button
-                          onClick={() => { setEditingId(c.id); setFormData({ name: c.name, hex: c.hex || '#000000' }); }}
+                          onClick={() => { setEditingId(c.id); setFormData({ name: c.name }); }}
                           className="p-2 text-cyan-400 hover:bg-cyan-700 rounded-lg"
                         >
                           <Edit className="w-4 h-4" />
